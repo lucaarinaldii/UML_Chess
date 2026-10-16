@@ -1,0 +1,150 @@
+@startuml Chess_Class_Diagram
+skinparam fixCircleLabelOverlapping true
+
+enum PieceColor {
+	WHITE
+	BLACK
+}
+
+enum GameState {
+	WHITE_TURN
+	BLACK_TURN
+	WHITE_WIN
+	BLACK_WIN
+	STALEMATE
+	INSUFFICIENT_MATERIAL
+	FIFTY_ABS_MOVES_RULE
+	THREEFOLD_REPETITION
+}
+
+class AbsMove {
+	- dX : int {readOnly}
+	- dY : int {readOnly}
+
+	+ getX() : int
+	+ getY() : int
+	+ hashCode() : int
+	+ equals() : boolean
+}
+
+class Move {
+	- from : Point
+	- to : Point
+	
+	+ getFrom() : Point
+	+ getTo() : Point
+	+ getAbsX() : int
+	+ getAbsY() : int
+	+ toAbsMove() : AbsMove
+}
+
+
+class BoardController {
+	- board: Board
+	
+	+ makeMove(move : Move) : void
+}
+
+class Board {
+	+ {static} BOARD_SIZE : int {readOnly}
+	- cells : Piece[][]
+	- pastBoardStates : HashMap<Piece[][], int>
+	- gameState : GameState
+	- lastPieceMoved : Piece
+	- whiteCanCastle : boolean
+	- blackCanCastle : boolean
+	- fiftyMovesRuleCounter : int
+
+	+ playMove(move : Move) : void
+	+ endTurn() : void
+	+ getGameState() : GameState
+	- isMoveLegal(move : Move) : boolean
+	- applyMove(move : Move) : void
+	- processGameState() : void
+	- getCellPieceColor(cell : Point) : PieceColor
+}
+
+abstract Piece {
+	- color : PieceColor
+
+	+ getPieceColor() : PieceColor
+	+ {abstract} isSliding() : boolean
+	+ {abstract} getAbsMoves() : AbsMove[]
+}
+
+class Pawn extends Piece {
+	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
+	- hasMoved : Boolean = false
+
+	+ markAsMoved() : void
+	+ getHasMoved() : boolean
+	+ isSliding() : boolean
+	+ getAbsMoves() : AbsMove[]
+}
+
+class Bishop extends Piece {
+	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
+
+	+ isSliding() : boolean
+	+ getAbsMoves() : AbsMove[]
+}
+
+class Knight extends Piece {
+	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
+
+	+ isSliding() : boolean
+	+ getAbsMoves() : AbsMove[]
+}
+
+class Rook extends Piece {
+	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
+	- hasMoved : Boolean = false
+
+	+ markAsMoved() : void
+	+ getHasMoved() : boolean
+	+ isSliding() : boolean
+	+ getAbsMoves() : AbsMove[]
+}
+
+class Queen extends Piece {
+	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
+
+	+ isSliding() : boolean
+	+ getAbsMoves() : AbsMove[]
+}
+
+class King extends Piece {
+	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
+	- hasMoved : Boolean = false
+
+	+ markAsMoved() : void
+	+ getHasMoved() : boolean
+	+ isSliding() : boolean
+	+ getAbsMoves() : AbsMove[]
+}
+
+BoardController "1" *-r- "1" Board : controls
+BoardController ..> Move
+
+Board "1" *-- "*" Piece : owns
+'Piece "*" ..> "1" Board : uses
+
+
+
+
+Board -r-> GameState
+Board ..> Move
+
+Piece -r-> PieceColor
+Piece ......> AbsMove
+
+Move ..> AbsMove
+
+Pawn --> AbsMove
+Bishop --> AbsMove
+Rook --> AbsMove
+King --> AbsMove
+Knight --> AbsMove
+Queen --> AbsMove
+
+@enduml
