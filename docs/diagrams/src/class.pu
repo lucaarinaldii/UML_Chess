@@ -24,8 +24,8 @@ class AbsMove {
   + AbsMove(dX : int, dY : int)
 	+ getX() : int
 	+ getY() : int
+	+ equals(o : Object) : boolean
 	+ hashCode() : int
-	+ equals() : boolean
 }
 
 class Move {
