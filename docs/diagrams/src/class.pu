@@ -17,6 +17,14 @@ enum GameState {
 	THREEFOLD_REPETITION
 }
 
+class BoardSnapshot {
+	- board : Piece[][] {readOnly}
+
+	+ BoardSnapshot(state : Piece[][])
+	+ equals(o : Object) : boolean
+	+ hashCode() : int
+}
+
 class AbsMove {
 	- dX : int {readOnly}
 	- dY : int {readOnly}
@@ -51,7 +59,7 @@ class BoardController {
 class Board {
 	+ {static} BOARD_SIZE : int {readOnly}
 	- cells : Piece[][]
-	- pastBoardStates : HashMap<Piece[][], int>
+	- pastBoardSnapshots : HashMap<BoardSnapshot, int>
 	- gameState : GameState
 	- whiteCastleCounter : byte
 	- blackCastleCounter : byte
@@ -138,6 +146,7 @@ BoardController "1" *-r- "1" Board : controls
 BoardController ..> Move
 
 Board "1" *-- "\t\n*" Piece : "  owns"
+Board "1" *-u- "*" BoardSnapshot : " stores"
 Board -r-> GameState
 Board ..> Move
 Board ..> PieceColor
