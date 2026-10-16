@@ -1,4 +1,15 @@
 @startuml Chess_Class_Diagram
+title
+	<size 30>Chess Class Diagram
+
+	Authors:
+	Matthieu L. Degot, Philipp Haberer,
+	Luca Rinaldi, Jacopo Stocchi
+	
+end title
+footer
+	
+end footer
 skinparam ranksep 50
 
 enum PieceColor {
