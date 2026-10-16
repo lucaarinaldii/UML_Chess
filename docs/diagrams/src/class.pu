@@ -93,64 +93,64 @@ abstract Piece {
 
 	+ getPieceColor() : PieceColor
 	+ {abstract} isSliding() : boolean
-	+ {abstract} getAbsMoves() : AbsMove[]
+	+ {abstract} getAbsMoves() : Set<AbsMove>
 }
 
 class Pawn extends Piece {
-	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
+	- {static} ABS_MOVES : Set<AbsMove> {readOnly}
 	- hasMoved : Boolean = false
 
 	+ Pawn(color : PieceColor)
 	+ markAsMoved() : void
 	+ getHasMoved() : boolean
 	+ isSliding() : boolean
-	+ getAbsMoves() : AbsMove[]
+	+ getAbsMoves() : Set<AbsMove>
 }
 
 class Bishop extends Piece {
-	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
+	- {static} ABS_MOVES : Set<AbsMove> {readOnly}
 
 	+ Bishop(color : PieceColor)
 	+ isSliding() : boolean
-	+ getAbsMoves() : AbsMove[]
+	+ getAbsMoves() : Set<AbsMove>
 }
 
 class Knight extends Piece {
-	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
+	- {static} ABS_MOVES : Set<AbsMove> {readOnly}
 
 	+ Knight(color : PieceColor)
 	+ isSliding() : boolean
-	+ getAbsMoves() : AbsMove[]
+	+ getAbsMoves() : Set<AbsMove>
 }
 
 class Rook extends Piece {
-	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
+	- {static} ABS_MOVES : Set<AbsMove> {readOnly}
 	- hasMoved : Boolean = false
 
 	+ Rook(color : PieceColor)
 	+ markAsMoved() : void
 	+ getHasMoved() : boolean
 	+ isSliding() : boolean
-	+ getAbsMoves() : AbsMove[]
+	+ getAbsMoves() : Set<AbsMove>
 }
 
 class Queen extends Piece {
-	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
+	- {static} ABS_MOVES : Set<AbsMove> {readOnly}
 
 	+ Queen(color : PieceColor)
 	+ isSliding() : boolean
-	+ getAbsMoves() : AbsMove[]
+	+ getAbsMoves() : Set<AbsMove>
 }
 
 class King extends Piece {
-	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
+	- {static} ABS_MOVES : Set<AbsMove> {readOnly}
 	- hasMoved : Boolean = false
 
 	+ King(color : PieceColor)
 	+ markAsMoved() : void
 	+ getHasMoved() : boolean
 	+ isSliding() : boolean
-	+ getAbsMoves() : AbsMove[]
+	+ getAbsMoves() : Set<AbsMove>
 }
 
 BoardController "1" *-r- "1" Board : controls
