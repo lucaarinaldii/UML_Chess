@@ -54,8 +54,8 @@ class Board {
 	- pastBoardStates : HashMap<Piece[][], int>
 	- gameState : GameState
 	- lastPieceMoved : Piece
-	- whiteCanCastle : boolean
-	- blackCanCastle : boolean
+	- whiteCastleFlag : boolean
+	- blackCastleFlag : boolean
 	- fiftyMovesRuleCounter : int
 
 	+ Board()
@@ -66,6 +66,7 @@ class Board {
 	- applyMove(move : Move) : void
 	- processGameState() : void
 	- getCellPieceColor(cell : Point) : PieceColor
+	- canPlayerCastle() : boolean
 }
 
 abstract Piece {
