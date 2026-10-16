@@ -136,12 +136,7 @@ class King extends Piece {
 BoardController "1" *-r- "1" Board : controls
 BoardController ..> Move
 
-Board "1" *-- "*" Piece : owns
-'Piece "*" ..> "1" Board : uses
-
-
-
-
+Board "1" *-- "\t\n*" Piece : owns
 Board -r-> GameState
 Board ..> Move
 
