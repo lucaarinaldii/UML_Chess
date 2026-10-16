@@ -21,7 +21,7 @@ class AbsMove {
 	- dX : int {readOnly}
 	- dY : int {readOnly}
 
-  + AbsMove(x: int, y: int)
+  + AbsMove(dX: int, dY: int)
 	+ getX() : int
 	+ getY() : int
 	+ hashCode() : int
