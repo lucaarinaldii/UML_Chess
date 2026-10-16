@@ -65,7 +65,8 @@ class Board {
 	- isMoveLegal(move : Move) : boolean
 	- applyMove(move : Move) : void
 	- processGameState() : void
-	- getCellPieceColor(cell : Point) : PieceColor
+	- getPieceAt(coordinates : Point) : Piece
+	- getPieceColorAt(coordinates : Point) : PieceColor
 	- canPlayerCastle() : boolean
 }
 
