@@ -13,7 +13,7 @@ enum GameState {
 	BLACK_WIN
 	STALEMATE
 	INSUFFICIENT_MATERIAL
-	FIFTY_ABS_MOVES_RULE
+	FIFTY_MOVES_RULE
 	THREEFOLD_REPETITION
 }
 
@@ -21,7 +21,7 @@ class AbsMove {
 	- dX : int {readOnly}
 	- dY : int {readOnly}
 
-  + AbsMove(dX: int, dY: int)
+  + AbsMove(dX : int, dY : int)
 	+ getX() : int
 	+ getY() : int
 	+ hashCode() : int
@@ -32,7 +32,7 @@ class Move {
 	- from : Point
 	- to : Point
 	
-	+ Move(from: Point, to: Point)
+	+ Move(from : Point, to : Point)
 	+ getFrom() : Point
 	+ getTo() : Point
 	+ getAbsX() : int
@@ -81,7 +81,7 @@ class Pawn extends Piece {
 	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
 	- hasMoved : Boolean = false
 
-	+ Pawn(color: PieceColor)
+	+ Pawn(color : PieceColor)
 	+ markAsMoved() : void
 	+ getHasMoved() : boolean
 	+ isSliding() : boolean
@@ -91,7 +91,7 @@ class Pawn extends Piece {
 class Bishop extends Piece {
 	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
 
-	+ Bishop(color: PieceColor)
+	+ Bishop(color : PieceColor)
 	+ isSliding() : boolean
 	+ getAbsMoves() : AbsMove[]
 }
@@ -99,7 +99,7 @@ class Bishop extends Piece {
 class Knight extends Piece {
 	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
 
-	+ Knight(color: PieceColor)
+	+ Knight(color : PieceColor)
 	+ isSliding() : boolean
 	+ getAbsMoves() : AbsMove[]
 }
@@ -108,7 +108,7 @@ class Rook extends Piece {
 	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
 	- hasMoved : Boolean = false
 
-	+ Rook(color: PieceColor)
+	+ Rook(color : PieceColor)
 	+ markAsMoved() : void
 	+ getHasMoved() : boolean
 	+ isSliding() : boolean
@@ -118,7 +118,7 @@ class Rook extends Piece {
 class Queen extends Piece {
 	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
 
-	+ Queen(color: PieceColor)
+	+ Queen(color : PieceColor)
 	+ isSliding() : boolean
 	+ getAbsMoves() : AbsMove[]
 }
@@ -127,7 +127,7 @@ class King extends Piece {
 	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
 	- hasMoved : Boolean = false
 
-	+ King(color: PieceColor)
+	+ King(color : PieceColor)
 	+ markAsMoved() : void
 	+ getHasMoved() : boolean
 	+ isSliding() : boolean
