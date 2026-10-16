@@ -1,5 +1,5 @@
 @startuml Chess_Class_Diagram
-skinparam fixCircleLabelOverlapping true
+skinparam ranksep 50
 
 enum PieceColor {
 	WHITE
