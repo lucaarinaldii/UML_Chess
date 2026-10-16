@@ -21,6 +21,7 @@ class AbsMove {
 	- dX : int {readOnly}
 	- dY : int {readOnly}
 
+  + AbsMove(x: int, y: int)
 	+ getX() : int
 	+ getY() : int
 	+ hashCode() : int
@@ -31,6 +32,7 @@ class Move {
 	- from : Point
 	- to : Point
 	
+	+ Move(from: Point, to: Point)
 	+ getFrom() : Point
 	+ getTo() : Point
 	+ getAbsX() : int
@@ -42,6 +44,7 @@ class Move {
 class BoardController {
 	- board: Board
 	
+	+ BoardController()
 	+ makeMove(move : Move) : void
 }
 
@@ -55,6 +58,7 @@ class Board {
 	- blackCanCastle : boolean
 	- fiftyMovesRuleCounter : int
 
+	+ Board()
 	+ playMove(move : Move) : void
 	+ endTurn() : void
 	+ getGameState() : GameState
@@ -76,6 +80,7 @@ class Pawn extends Piece {
 	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
 	- hasMoved : Boolean = false
 
+	+ Pawn(color: PieceColor)
 	+ markAsMoved() : void
 	+ getHasMoved() : boolean
 	+ isSliding() : boolean
@@ -85,6 +90,7 @@ class Pawn extends Piece {
 class Bishop extends Piece {
 	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
 
+	+ Bishop(color: PieceColor)
 	+ isSliding() : boolean
 	+ getAbsMoves() : AbsMove[]
 }
@@ -92,6 +98,7 @@ class Bishop extends Piece {
 class Knight extends Piece {
 	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
 
+	+ Knight(color: PieceColor)
 	+ isSliding() : boolean
 	+ getAbsMoves() : AbsMove[]
 }
@@ -100,6 +107,7 @@ class Rook extends Piece {
 	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
 	- hasMoved : Boolean = false
 
+	+ Rook(color: PieceColor)
 	+ markAsMoved() : void
 	+ getHasMoved() : boolean
 	+ isSliding() : boolean
@@ -109,6 +117,7 @@ class Rook extends Piece {
 class Queen extends Piece {
 	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
 
+	+ Queen(color: PieceColor)
 	+ isSliding() : boolean
 	+ getAbsMoves() : AbsMove[]
 }
@@ -117,6 +126,7 @@ class King extends Piece {
 	- {static} ABS_MOVES : HashSet<AbsMove> {readOnly}
 	- hasMoved : Boolean = false
 
+	+ King(color: PieceColor)
 	+ markAsMoved() : void
 	+ getHasMoved() : boolean
 	+ isSliding() : boolean
