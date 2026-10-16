@@ -1,4 +1,13 @@
 @startuml Chess_Class_Diagram
+
+skinparam ranksep 50
+
+<style>
+root {
+	Margin 60
+}
+</style>
+
 title
 	<size 30>Chess Class Diagram
 
@@ -7,10 +16,6 @@ title
 	Luca Rinaldi, Jacopo Stocchi
 	
 end title
-footer
-	
-end footer
-skinparam ranksep 50
 
 enum PieceColor {
 	WHITE
