@@ -53,9 +53,8 @@ class Board {
 	- cells : Piece[][]
 	- pastBoardStates : HashMap<Piece[][], int>
 	- gameState : GameState
-	- lastPieceMoved : Piece
-	- whiteCastleFlag : boolean
-	- blackCastleFlag : boolean
+	- whiteCastleCounter : byte
+	- blackCastleCounter : byte
 	- fiftyMovesRuleCounter : int
 
 	+ Board()
