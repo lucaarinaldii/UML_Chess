@@ -1,0 +1,15 @@
+@startuml Use Case Diagram
+
+left to right direction
+
+actor "Player" as Player
+
+rectangle "Chess Game System" {
+  usecase "Make Move" as UC_Move
+  usecase "End Turn" as UC_EndTurn
+}
+
+Player -- UC_Move
+Player -- UC_EndTurn
+
+@enduml
