@@ -25,49 +25,60 @@ participant BoardSnapshot as S
 ' P -> BC : chooseColor(WHITE)
 ' BC -> B : new Board()
 ' B -> B : init cells, gameState = WHITE_TURN
-' B --> BC : board
-' BC --> P : color assigned
+' B -> BC : board
+' BC -> P : color assigned
 
-loop (1,*) [isMoveLegal == false]
+note over P, B: The sequence around the main loop is a simplified version meant to provide context around the main loop.
 
-  P -> BC : move request
-  BC -> BC : playerColor == current turn?
+[o-> BC : <<create>> BoardController()
+BC -> B : <<create>> Board()
+note right : creates the 32 pieces and inserts them in the cells array
+B -> BC : board
+[o<- BC : boardController
+BC -> P : <i>game ready, white starts</i>
+
+loop (1,*) [gameState == WHITE_TURN || gameState == BLACK_TURN]
+
+  P -> BC : <i>move request</i>
+  BC -> M : <<create>> Move(from, to)
+  M -> BC : move
   BC -> B : playMove(move)
 
   B -> M : getFrom()
-  M --> B : start
+  M -> B : start
   B -> M : getTo()
-  M --> B : end
+  M -> B : end
 
+  B -> B : isMoveLegal(move)
+  note left: handles all logic related to verifying move legality internally
+  activate B
   B -> B : getPieceAt(start)
   B -> B : getPieceColorAt(start)
   B -> PZ : getPieceColor()
-  PZ --> B : PieceColor
-
-  B -> B : isMoveLegal(move)
-  activate B
+  PZ -> B : PieceColor
   B -> M : toAbsMove()
-  M -> A : new AbsMove(getAbsX(), getAbsY())
-  A --> M : absMove
-  M --> B : absMove
+  M -> A : <<create>> AbsMove(getAbsX(), getAbsY())
+  A -> M : absMove
+  M -> B : absMove
   B -> PZ : getAbsMoves()
-  PZ --> B : legalMoves
+  PZ -> B : legalMoves
   B -> PZ : isSliding()
-  PZ --> B : boolean
+  PZ -> B : boolean
 
-    opt king moves two columns
+  opt king moves two columns
     B -> B : canPlayerCastle()
   end
   deactivate B
 
   alt isMoveLegal == false
 
-    B --> BC : Exception
-    BC --> P : Move rejected, choose another one
+    B -> BC : Exception
+    BC -> P : <i>move rejected, choose another one</i>
 
   else isMoveLegal == true
 
     B -> B : applyMove(move)
+    note left : handles all piece taking, piece movement and promotion internally
 
     opt piece is Pawn, Rook or King
       B -> PZ : markAsMoved()
@@ -75,15 +86,31 @@ loop (1,*) [isMoveLegal == false]
 
     B -> B : endTurn()
     B -> S : <<create>> BoardSnapshot(state)
-    S --> B : snapshot
+    S -> B : snapshot
     B -> B : pastBoardSnapshots.put(snapshot, n+1)
     B -> B : processGameState()
+        note right : this handles logic such as changing current player colour, checking for stalemate, fifty-move rule, etc. internally
 
-    B --> BC : gameState updated
-    BC --> P : move executed, opponent's turn
+    BC -> B : getGameState()
+    B -> BC : gameState
 
+    opt gameState == WHITE_TURN || gameState == BLACK_TURN
+      BC -> P : move executed, opponent's turn
   end
+end
 
+alt gameState == WHITE_WIN
+  BC -> P : <i>white won, game is over</i>
+else gameState == BLACK_WINT
+  BC -> P : <i>black won, game is over</i>
+else gameState == STALEMATE
+  BC -> P : <i>stalemate, game is over</i>
+else gameState == INSUFFICIENT_MATERIAL
+  BC -> P : <i>game cannot be finished, game is over</i>
+else gameState == FIFTY_MOVES_RULE
+  BC -> P : <i>fifty-move rule triggered, game is over</i>
+else gameState == THRIFOLD_REPETITION
+  BC -> P : <i>thrifold repetition rule triggered, game is over</i>
 end
 
 @enduml
