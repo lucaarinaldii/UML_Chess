@@ -35,82 +35,89 @@ BC -> B : <<create>> Board()
 note right : creates the 32 pieces and inserts them in the cells array
 B -> BC : board
 [o<- BC : boardController
-BC -> P : <i>game ready, white starts</i>
+loop (1,*)
+  BC -> P : <i>game ready, white starts</i>
 
-loop (1,*) [gameState == WHITE_TURN || gameState == BLACK_TURN]
+  loop (1,*) [gameState == WHITE_TURN || gameState == BLACK_TURN]
 
-  P -> BC : <i>move request</i>
-  BC -> M : <<create>> Move(from, to)
-  M -> BC : move
-  BC -> B : playMove(move)
+    P -> BC : <i>move request</i>
+    BC -> M : <<create>> Move(from, to)
+    M -> BC : move
+    BC -> B : playMove(move)
 
-  B -> M : getFrom()
-  M -> B : start
-  B -> M : getTo()
-  M -> B : end
+    B -> M : getFrom()
+    M -> B : start
+    B -> M : getTo()
+    M -> B : end
 
-  B -> B : isMoveLegal(move)
-  note left: handles all logic related to verifying move legality internally
-  activate B
-  B -> B : getPieceAt(start)
-  B -> B : getPieceColorAt(start)
-  B -> PZ : getPieceColor()
-  PZ -> B : PieceColor
-  B -> M : toAbsMove()
-  M -> A : <<create>> AbsMove(getAbsX(), getAbsY())
-  A -> M : absMove
-  M -> B : absMove
-  B -> PZ : getAbsMoves()
-  PZ -> B : legalMoves
-  B -> PZ : isSliding()
-  PZ -> B : boolean
+    B -> B : isMoveLegal(move)
+    note left: handles all logic related to verifying move legality internally
+    activate B
+    B -> B : getPieceAt(start)
+    B -> B : getPieceColorAt(start)
+    B -> PZ : getPieceColor()
+    PZ -> B : PieceColor
+    B -> M : toAbsMove()
+    M -> A : <<create>> AbsMove(getAbsX(), getAbsY())
+    A -> M : absMove
+    M -> B : absMove
+    B -> PZ : getAbsMoves()
+    PZ -> B : legalMoves
+    B -> PZ : isSliding()
+    PZ -> B : boolean
 
-  opt king moves two columns
-    B -> B : canPlayerCastle()
-  end
-  deactivate B
-
-  alt isMoveLegal == false
-
-    B -> BC : Exception
-    BC -> P : <i>move rejected, choose another one</i>
-
-  else isMoveLegal == true
-
-    B -> B : applyMove(move)
-    note left : handles all piece taking, piece movement and promotion internally
-
-    opt piece is Pawn, Rook or King
-      B -> PZ : markAsMoved()
+    opt king moves two columns
+      B -> B : canPlayerCastle()
     end
+    deactivate B
 
-    B -> B : endTurn()
-    B -> S : <<create>> BoardSnapshot(state)
-    S -> B : snapshot
-    B -> B : pastBoardSnapshots.put(snapshot, n+1)
-    B -> B : processGameState()
-        note right : this handles logic such as changing current player colour, checking for stalemate, fifty-move rule, etc. internally
+    alt isMoveLegal == false
 
-    BC -> B : getGameState()
-    B -> BC : gameState
+      B -> BC : Exception
+      BC -> P : <i>move rejected, choose another one</i>
 
-    opt gameState == WHITE_TURN || gameState == BLACK_TURN
-      BC -> P : move executed, opponent's turn
+    else isMoveLegal == true
+
+      B -> B : applyMove(move)
+      note left : handles all piece taking, piece movement and promotion internally
+
+      opt piece is Pawn, Rook or King
+        B -> PZ : markAsMoved()
+      end
+
+      B -> B : endTurn()
+      B -> S : <<create>> BoardSnapshot(state)
+      S -> B : snapshot
+      B -> B : pastBoardSnapshots.put(snapshot, n+1)
+      B -> B : processGameState()
+          note right : this handles logic such as changing current player colour, checking for stalemate, fifty-move rule, etc. internally
+
+      BC -> B : getGameState()
+      B -> BC : gameState
+
+      opt gameState == WHITE_TURN || gameState == BLACK_TURN
+        BC -> P : move executed, opponent's turn
+      end
+    end
   end
-end
 
-alt gameState == WHITE_WIN
-  BC -> P : <i>white won, game is over</i>
-else gameState == BLACK_WINT
-  BC -> P : <i>black won, game is over</i>
-else gameState == STALEMATE
-  BC -> P : <i>stalemate, game is over</i>
-else gameState == INSUFFICIENT_MATERIAL
-  BC -> P : <i>game cannot be finished, game is over</i>
-else gameState == FIFTY_MOVES_RULE
-  BC -> P : <i>fifty-move rule triggered, game is over</i>
-else gameState == THRIFOLD_REPETITION
-  BC -> P : <i>thrifold repetition rule triggered, game is over</i>
+  alt gameState == WHITE_WIN
+    BC -> P : <i>white won, game is over</i>
+  else gameState == BLACK_WINT
+    BC -> P : <i>black won, game is over</i>
+  else gameState == STALEMATE
+    BC -> P : <i>stalemate, game is over</i>
+  else gameState == INSUFFICIENT_MATERIAL
+    BC -> P : <i>game cannot be finished, game is over</i>
+  else gameState == FIFTY_MOVES_RULE
+    BC -> P : <i>fifty-move rule triggered, game is over</i>
+  else gameState == THRIFOLD_REPETITION
+    BC -> P : <i>thrifold repetition rule triggered, game is over</i>
+  end
+
+  BC -> B : <<create>> Board()
+  B -> BC : board
+  note right : replace board instance with new board so a new game can take place
 end
 
 @enduml
