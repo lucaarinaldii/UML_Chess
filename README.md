@@ -1,5 +1,8 @@
 # UML Project: Chess
 
+## AI Usage disclosure
+All AI generated code has to be marked as such and comply with [uni.lu AI usage guidelines](https://www.uni.lu/wp-content/uploads/sites/9/2025/09/22084834/guidelines-use-generative-ai-tools-for-learning-and-teaching-2025-09.pdf). AI generated code must also specify the github username of the author who generated the code.
+
 ## Setup
 
 1. Clone the repo.
