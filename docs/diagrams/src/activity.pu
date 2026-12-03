@@ -1,0 +1,55 @@
+@startuml Activity Diagram
+
+' title
+' 	<size 30>Chess Activity Diagram
+
+' 	Authors:
+' 	Matthieu L. Degot, Philipp Haberer,
+' 	Luca Rinaldi, Jacopo Stocchi
+' end title
+
+start
+:Start;
+:new Board();
+
+repeat
+repeat :Get Input; <<acceptEvent>>
+
+    :Move; <<object>>
+
+    :Board.playMove();
+    backward: Get a new Move from input;
+repeat while (Board.isMoveLegal()) is (false) not (true)
+:Board.applyMove();
+:Board.endTurn();
+:Create a snapshot of the Board;
+:Board.processGamestate();
+
+' if (gameState) then (WHITE_TURN)
+'     :White Turn;
+' else (BLACK_TURN)
+'     :Black Turn;
+
+repeat while (gameState) is (non-Terminal) not (Terminal)
+
+switch(Game Result)
+case(WHITE_WIN)
+    :White Won;
+case(BLACK_WIN)
+    :Black Won;
+case(STALEMATE)
+    :Stalemate;
+case(INSUFFICIENT_MATERIAL)
+    :Insufficient material;
+case(FIFTY_MOVES_RULE)
+    :Fifty moves rule;
+case(THREEFOLD_REPETITION)
+    :Threefold repetition;
+endswitch
+
+
+
+stop
+
+
+@enduml
