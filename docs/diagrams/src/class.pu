@@ -103,7 +103,7 @@ abstract Piece {
 }
 
 class Pawn extends Piece {
-	- {static} ABS_MOVES : Set<AbsMove> {readOnly}
+	- {static} BASE_MOVES_BY_COLOR : Map<PieceColor, Set<AbsMove>> {readOnly}
 	- hasMoved : Boolean = false
 
 	+ Pawn(color : PieceColor)
