@@ -94,8 +94,9 @@ class Board {
 }
 
 abstract Piece {
-	- color : PieceColor
+	- color : PieceColor {readOnly}
 
+	+ Piece(color: PieceColor)
 	+ getPieceColor() : PieceColor
 	+ {abstract} isSliding() : boolean
 	+ {abstract} getAbsMoves() : Set<AbsMove>
