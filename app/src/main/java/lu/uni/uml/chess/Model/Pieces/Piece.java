@@ -12,7 +12,11 @@ import lu.uni.uml.chess.Model.PieceColor;
  * @author degot-matthieu
  */
 public abstract class Piece {
-    private PieceColor color;
+    private final PieceColor color;
+
+    public Piece(PieceColor color) {
+        this.color = color;
+    }
 
     public PieceColor getPieceColor() {
         return color;
