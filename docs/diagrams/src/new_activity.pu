@@ -1,0 +1,31 @@
+@startuml Activity Diagram
+group "Chess Game" {
+start
+
+:Start the Game;
+:Initialize the Board;
+repeat :Get chess input from User; <<AcceptEvent>>
+' note left: The input should be a chess Move that can be either valid or invalid
+:Move; <<object>>
+:Play the Move;
+
+
+repeat while (gameState) is ([gameState.WHITE_TURN or gameState.BLACK_TURN])
+:Provide the end result of the game;
+stop
+}
+
+group Play the move {
+    start
+    if (Is the move valid?) then ([legal Move]) 
+        :Apply the move;
+        :Update the state of the game;
+        :End the turn;
+    else ([illegal Move])
+        :This path does not update the game state;
+
+    endif
+    stop
+}
+
+@enduml
