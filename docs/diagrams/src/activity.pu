@@ -30,26 +30,28 @@ repeat while (Board.isMoveLegal()) is (false) not (true)
 ' else (BLACK_TURN)
 '     :Black Turn;
 
-repeat while (gameState) is (non-Terminal) not (Terminal)
+repeat while (gameState) is ([WHITE_TURN] or [BLACK_TURN])
 
 switch(Game Result)
 case(WHITE_WIN)
     :White Won;
+    stop
 case(BLACK_WIN)
     :Black Won;
+    stop
 case(STALEMATE)
     :Stalemate;
+    stop
 case(INSUFFICIENT_MATERIAL)
     :Insufficient material;
+    stop
 case(FIFTY_MOVES_RULE)
     :Fifty moves rule;
+    stop
 case(THREEFOLD_REPETITION)
     :Threefold repetition;
+    stop
 endswitch
-
-
-
-stop
 
 
 @enduml
