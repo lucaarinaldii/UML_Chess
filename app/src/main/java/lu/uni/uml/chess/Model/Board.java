@@ -16,6 +16,7 @@ import lu.uni.uml.chess.Model.Pieces.Rook;
 
 /**
  * @author degot-matthieu
+ * @author lucaarinaldii
  */
 public class Board {
     public static final int BOARD_SIZE = 8;
@@ -44,7 +45,7 @@ public class Board {
 
         // white pawns
         for (int col = 0; col < BOARD_SIZE; col++) {
-            cells[col][1] = new Pawn(PieceColor.BLACK);
+            cells[col][1] = new Pawn(PieceColor.WHITE);
         }
 
         // black bishops
@@ -78,18 +79,30 @@ public class Board {
         cells[3][0] = new Queen(PieceColor.WHITE);
 
         // black king
-        cells[5][7] = new King(PieceColor.BLACK);
+        cells[4][7] = new King(PieceColor.BLACK);
 
         // white king
-        cells[5][0] = new King(PieceColor.WHITE);
+        cells[4][0] = new King(PieceColor.WHITE);
     }
 
-    public void playMove(Move move) {
+    public void playMove(Move move) { //snapshot missing
+        if (move == null || isMoveLegal(move) == false) { 
+            return;
+        }
+
+        applyMove(move);
+        endTurn();
+
         return;
     }
 
     public void endTurn() {
-        return;
+        if (gameState == GameState.WHITE_TURN) {
+            gameState = GameState.BLACK_TURN;
+        }
+        else{
+            gameState = GameState.WHITE_TURN;
+        }
     }
 
     public GameState getGameState() {
@@ -101,22 +114,131 @@ public class Board {
     }
 
     private void applyMove(Move move) {
+        Point from = move.getFrom();
+        Point to = move.getTo();
+        Piece movingPiece = cells[from.x][from.y];
+        Piece capturedPiece = cells[to.x][to.y];
+
+        if(movingPiece instanceof Pawn){
+            ((Pawn) movingPiece).markAsMoved();
+        }
+        if(movingPiece instanceof Rook){
+            ((Rook) movingPiece).markAsMoved();
+        }
+        if(movingPiece instanceof King){
+            ((King) movingPiece).markAsMoved();
+        }
+
+        if (movingPiece instanceof King && move.getAbsX() == 2) { //the check cannot be sure wich one is possible
+            int rookFromCol = 0;
+            int rookToCol = to.x + 1; //short one
+            if (to.x > from.x) { //long one
+                rookFromCol = BOARD_SIZE - 1;
+                rookToCol = to.x - 1;
+            }
+
+            Piece rook = cells[rookFromCol][from.y];
+            cells[rookToCol][from.y] = rook;
+            cells[rookFromCol][from.y] = null;
+            ((Rook) rook).markAsMoved();
+
+
+
+            if (movingPiece.getPieceColor() == PieceColor.WHITE) {
+                whiteCastleCounter++;
+            } else {
+                blackCastleCounter++;
+            }
+        }
+
+        cells[to.x][to.y] = movingPiece;
+        cells[from.x][from.y] = null;
+
+        if(movingPiece instanceof Pawn && (to.y == 0 || to.y == BOARD_SIZE - 1)){
+            cells[to.x][to.y] = new Queen(movingPiece.getPieceColor()); //evolution in queen, idk how to put a swich in this scenario
+        }
+
+        if(capturedPiece == null){
+            fiftyMovesRuleCounter = 0;
+        } 
+        else {
+            fiftyMovesRuleCounter++;
+        }
+
         return;
+
     }
 
     private void processGameState() {
         return;
     }
 
-    private Piece getPieceAt(Point coordinates) {
-        return new Pawn(PieceColor.WHITE);
+    private Piece getPieceAt(Point coordinates) { //with graphic interface the check is not needed
+        if (coordinates.x < 0 || coordinates.x >= 8 || coordinates.y < 0 || coordinates.y >= 8){
+            return null;
+        }
+        return cells[coordinates.x][coordinates.y];
     }
 
     private PieceColor getPieceColorAt(Point coordinates) {
-        return PieceColor.WHITE;
+        Piece piece = getPieceAt(coordinates);
+        if (piece == null) {
+            return null;
+        }
+        return piece.getPieceColor();
     }
 
-    private boolean canPlayerCastle() {
-        return false;
+    private boolean canPlayerCastle() { //in pawn evolution if rook put hasMoved=true
+        int row; //you cannot ceck wich rook is able to do it
+        boolean canCastle = true;
+
+        if(gameState == GameState.WHITE_TURN){
+            row = 0;
+        } 
+        else{
+            row = 7;
+        }
+
+        Piece kingPiece = cells[4][row];
+        Piece rookPiece1 = cells[7][row];
+        Piece rookPiece2 = cells[0][row];
+
+        if(kingPiece instanceof King && ((King) kingPiece).getHasMoved() == false){
+            if(rookPiece1 instanceof Rook && ((Rook) rookPiece1).getHasMoved() == false){
+                for(int i=5; i<7; i++){
+                    if(cells[i][row] != null){
+                        canCastle = false;
+                    }
+
+                }
+            }
+            else{
+                canCastle = false;
+            }
+
+            if(canCastle == true){
+                return true;
+            }
+
+            canCastle = true;
+
+            if(rookPiece2 instanceof Rook && ((Rook) rookPiece2).getHasMoved() == false){
+                for(int i=1; i<4; i++){
+                    if(cells[i][row] != null){
+                        canCastle = false;
+                    }
+                }
+            }
+            else{
+                canCastle= false;
+            }
+
+        }
+        else{
+           canCastle = false;
+        }
+
+        return canCastle;
+
     }
 }
