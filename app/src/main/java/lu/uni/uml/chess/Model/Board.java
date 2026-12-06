@@ -73,20 +73,36 @@ public class Board {
         cells[7][0] = new Rook(PieceColor.WHITE);
 
         // black queen
-        cells[3][7] = new Queen(PieceColor.BLACK);
+        cells[4][7] = new Queen(PieceColor.BLACK);
 
         // white queen
-        cells[3][0] = new Queen(PieceColor.WHITE);
+        cells[4][0] = new Queen(PieceColor.WHITE);
 
         // black king
-        cells[4][7] = new King(PieceColor.BLACK);
+        cells[3][7] = new King(PieceColor.BLACK);
 
         // white king
-        cells[4][0] = new King(PieceColor.WHITE);
+        cells[3][0] = new King(PieceColor.WHITE);
     }
 
     public void playMove(Move move) { //snapshot missing
         if (move == null || isMoveLegal(move) == false) { 
+            return;
+        }
+
+        if (gameState != GameState.WHITE_TURN && gameState != GameState.BLACK_TURN) {
+            return;
+        }
+
+        PieceColor current;
+        if (gameState == GameState.WHITE_TURN) {
+            current = PieceColor.WHITE;
+        }
+        else{
+            current = PieceColor.BLACK;
+        }
+
+        if (getPieceColorAt(move.getFrom()) != current) {
             return;
         }
 
@@ -97,12 +113,7 @@ public class Board {
     }
 
     public void endTurn() {
-        if (gameState == GameState.WHITE_TURN) {
-            gameState = GameState.BLACK_TURN;
-        }
-        else{
-            gameState = GameState.WHITE_TURN;
-        }
+        processGameState();
     }
 
     public GameState getGameState() {
@@ -110,7 +121,137 @@ public class Board {
     }
 
     private boolean isMoveLegal(Move move) {
-        return false;
+        // by lucaarinaldii with assistance of Claude
+        Point from = move.getFrom();
+        Point to = move.getTo();
+
+        // ========= 1. basic controls =========
+
+        if (to.x < 0 || to.x >= BOARD_SIZE || to.y < 0 || to.y >= BOARD_SIZE) {
+            return false;
+        }
+        Piece piece = getPieceAt(from); 
+        if (piece == null) { // null if is enpty or outside the border
+            return false;
+        }
+
+        PieceColor color = piece.getPieceColor();
+        PieceColor enemy = PieceColor.WHITE;
+        if (color == PieceColor.WHITE) {
+            enemy = PieceColor.BLACK;
+        }
+
+        Piece target = getPieceAt(to);
+        if (target != null && target.getPieceColor() == color) {
+            return false; // can't eat your same color pieces
+        }
+        boolean capturesKing = target instanceof King; //check if in target there is a king
+
+        // ========= 2. the piece can move like that? =========
+
+        int dx = to.x - from.x;
+        int dy = to.y - from.y;
+
+        if (piece instanceof Pawn) {
+            // the pawn has only one direction
+            int direction = -1;
+            if (color == PieceColor.WHITE) {
+                direction = 1;
+            }
+
+            if (dx == 0 && dy == direction) {
+                if (target != null) {
+                    return false;
+                }
+            } else if (dx == 0 && dy == 2 * direction) {
+                // allow two move only if is first move and the place is free
+                Point middle = new Point(from.x, from.y + direction);
+                if (((Pawn) piece).getHasMoved() || getPieceAt(middle) != null
+                        || target != null) {
+                    return false;
+                }
+            } else if (Math.abs(dx) == 1 && dy == direction) {
+                // only for eat a piece
+                if (target == null) {
+                    return false;
+                }
+            } else {
+                return false;
+            }
+        } else if (piece instanceof King && !capturesKing && move.getAbsX() == 2
+                && move.getAbsY() == 0) {
+            // the king moves of two only with arrocco
+            if (!canPlayerCastle()) {
+                return false;
+            }
+        } else {
+            AbsMove absMove = move.toAbsMove();
+
+            if (!piece.isSliding()) {
+                // sliding pieces (jumping ones)
+                if (!piece.getAbsMoves().contains(absMove)) {
+                    return false;
+                }
+            } else {
+                // all the others (exept pawns)
+                boolean isStraightLine = dx == 0 || dy == 0 || Math.abs(dx) == Math.abs(dy); //vertical movement, orizzontal movement, byagonal movement
+                AbsMove stepMove = new AbsMove(
+                        Integer.signum(absMove.getX()), Integer.signum(absMove.getY())); //-1 id negative, 0 id 0, 1 id positive
+                if (!isStraightLine || !piece.getAbsMoves().contains(stepMove)) {
+                    return false; //if is a random movement false
+                }
+
+                // the sqare in the way needs to be empty
+                int stepX = Integer.signum(dx);
+                int stepY = Integer.signum(dy);
+                int x = from.x + stepX;
+                int y = from.y + stepY;
+                while (x != to.x || y != to.y) {
+                    if (cells[x][y] != null) {
+                        return false;
+                    }
+                    x += stepX;
+                    y += stepY;
+                }
+            }
+        }
+
+        // ========= 3. moves that capture the king =========
+
+        if (capturesKing) { //if a move can eat the king is check
+            return true;
+        }
+
+        // ========= 4. my king doesn't have to be in check when i move =========
+        // i simulate the moves
+
+        cells[to.x][to.y] = piece; //i simulate my move
+        cells[from.x][from.y] = null; //empty the from
+
+        Point kingSquare = null;
+        for (int col = 0; col < BOARD_SIZE; col++) { //i search for my king
+            for (int row = 0; row < BOARD_SIZE; row++) {
+                if (cells[col][row] instanceof King
+                        && cells[col][row].getPieceColor() == color) {
+                    kingSquare = new Point(col, row);
+                }
+            }
+        }
+
+        boolean leavesKingInCheck = false;
+        for (int col = 0; col < BOARD_SIZE; col++) { //i check with every opponent piece if isMoveLegal would eat my king
+            for (int row = 0; row < BOARD_SIZE; row++) {
+                Piece other = cells[col][row];
+                if (kingSquare != null && other != null && other.getPieceColor() == enemy
+                        && isMoveLegal(new Move(new Point(col, row), kingSquare))) {
+                    leavesKingInCheck = true;
+                }
+            }
+        }
+
+        cells[from.x][from.y] = piece; //eliminate the simulation
+        cells[to.x][to.y] = target;
+        return !leavesKingInCheck;
     }
 
     private void applyMove(Move move) {

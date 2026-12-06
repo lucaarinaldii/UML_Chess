@@ -54,8 +54,9 @@ public class BoardController{
                 break;
         }
 
-        if (isGameOver){
-            board = new Board();
+        if (isGameOver==true){ //want a new board? close and open again
+            //board = new Board();
+            System.out.println("want a new board? close and open again");
         }
     }
 
