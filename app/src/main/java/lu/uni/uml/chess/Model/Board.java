@@ -288,12 +288,12 @@ public class Board {
         return;
     }
 
-    private Piece getPieceAt(Point coordinates) { //with graphic interface the check is not needed
+    public Piece getPieceAt(Point coordinates) { //with graphic interface the check is not needed
         if (coordinates.x < 0 || coordinates.x >= 8 || coordinates.y < 0 || coordinates.y >= 8){
             return null;
         }
         return cells[coordinates.x][coordinates.y];
-    }
+    } //public becouse the grephic interface need it to know what is what
 
     private PieceColor getPieceColorAt(Point coordinates) {
         Piece piece = getPieceAt(coordinates);

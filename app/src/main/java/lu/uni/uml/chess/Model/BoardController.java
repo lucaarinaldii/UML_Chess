@@ -3,9 +3,12 @@
 
 package lu.uni.uml.chess.Model;
 
+import java.awt.Point;
+import lu.uni.uml.chess.Model.Pieces.Piece;
+
 
 /**
- * @author lucaarinaldii
+* @author lucaarinaldii
 */
 
 public class BoardController{
@@ -18,14 +21,11 @@ public class BoardController{
     public void makeMove(Move move){
         board.playMove(move);
 
-        if(isMoveLegal(move)==false){
-            return;
-        }
 
         GameState gameState = board.getGameState();
         boolean isGameOver = true;
 
-        switch (gameState) {
+        switch (gameState) { //useless now, usable if we put a message
             case WHITE_TURN:
                 isGameOver = false;
                 break;
@@ -57,6 +57,15 @@ public class BoardController{
         if (isGameOver){
             board = new Board();
         }
+    }
+
+
+    public Piece getPieceAt(Point coordinates) { //need it for graphic interface
+        return board.getPieceAt(coordinates);
+    }
+
+    public GameState getGameState() { //in class diagram is not his class but is sipler to make the call in graphic interface
+        return board.getGameState();
     }
 
 

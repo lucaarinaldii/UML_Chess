@@ -3,12 +3,13 @@
  */
 package lu.uni.uml.chess;
 
-public class App {
-    public String getGreeting() {
-        return "Hello World!";
-    }
+import lu.uni.uml.chess.Model.BoardController;
+import lu.uni.uml.chess.View.ChessWindow;
 
+public class App {
     public static void main(String[] args) {
-        System.out.println(new App().getGreeting());
+        BoardController controller = new BoardController();
+        ChessWindow window = new ChessWindow(controller);
+        window.setVisible(true);
     }
 }
