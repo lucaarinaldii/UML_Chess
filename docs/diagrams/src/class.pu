@@ -80,6 +80,7 @@ class Board {
 	- whiteCastleCounter : byte
 	- blackCastleCounter : byte
 	- fiftyMovesRuleCounter : int
+	- enPassantPawn : Point
 
 	+ Board()
 	+ playMove(move : Move) : void

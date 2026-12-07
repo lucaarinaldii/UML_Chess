@@ -17,6 +17,7 @@ import lu.uni.uml.chess.Model.Pieces.Rook;
 /**
  * @author degot-matthieu
  * @author lucaarinaldii
+ * @author jacopostocchi
  */
 public class Board {
     public static final int BOARD_SIZE = 8;
@@ -26,15 +27,18 @@ public class Board {
     private GameState gameState;
     private byte whiteCastleCounter, blackCastleCounter;
     private int fiftyMovesRuleCounter;
+    // by jacopostocchi with assistance of Claude (en passant)
+    private Point enPassantPawn; // new: pawn that just moved two squares, otherwise null
 
     public Board() {
         // ========= initialise attributs =========
 
         cells = new Piece[BOARD_SIZE][BOARD_SIZE];
-        pastBoardSnapshots = new HashMap();
+        pastBoardSnapshots = new HashMap<>(); // new
         gameState = GameState.WHITE_TURN;
         whiteCastleCounter = blackCastleCounter = 0;
         fiftyMovesRuleCounter = 0;
+        enPassantPawn = null; // new
 
         // ========= initialise chess pieces =========
 
@@ -83,15 +87,17 @@ public class Board {
 
         // white king
         cells[3][0] = new King(PieceColor.WHITE);
+
+        // the starting position counts as the first occurrence
+        // by jacopostocchi with assistance of Claude
+        pastBoardSnapshots.put(new BoardSnapshot(cells), 1); // new
     }
 
-    public void playMove(Move move) { //snapshot missing
-        if (move == null || isMoveLegal(move) == false) { 
-            return;
-        }
-
+    // rejected moves throw IllegalArgumentException (sequence diagram: B -> BC : Exception)
+    // by jacopostocchi with assistance of Claude
+    public void playMove(Move move) {
         if (gameState != GameState.WHITE_TURN && gameState != GameState.BLACK_TURN) {
-            return;
+            throw new IllegalArgumentException("The game is over"); // new
         }
 
         PieceColor current;
@@ -102,17 +108,20 @@ public class Board {
             current = PieceColor.BLACK;
         }
 
-        if (getPieceColorAt(move.getFrom()) != current) {
-            return;
-        }
+        if (move == null || getPieceColorAt(move.getFrom()) != current) { // new
+            throw new IllegalArgumentException("It is not your piece"); // new
+        } // new
+        if (isMoveLegal(move) == false) { // new
+            throw new IllegalArgumentException("Illegal move"); // new
+        } // new
 
         applyMove(move);
         endTurn();
-
-        return;
     }
 
+    // by jacopostocchi with assistance of Claude (snapshot of the position)
     public void endTurn() {
+        pastBoardSnapshots.merge(new BoardSnapshot(cells), 1, Integer::sum); // new
         processGameState();
     }
 
@@ -171,8 +180,10 @@ public class Board {
                     return false;
                 }
             } else if (Math.abs(dx) == 1 && dy == direction) {
-                // only for eat a piece
-                if (target == null) {
+                // only for eat a piece, or en passant
+                // by jacopostocchi with assistance of Claude
+                Point side = new Point(to.x, from.y); // new: square beside the pawn (1, 0)
+                if (target == null && !side.equals(enPassantPawn)) { // new
                     return false;
                 }
             } else {
@@ -184,6 +195,47 @@ public class Board {
             if (!canPlayerCastle()) {
                 return false;
             }
+            // side-specific castling checks
+            // by jacopostocchi with assistance of Claude
+            int rookCol = (to.x < from.x) ? 0 : BOARD_SIZE - 1; // new
+            int step = Integer.signum(rookCol - from.x); // new
+            Piece rook = cells[rookCol][from.y]; // new
+
+            // 2b. the rook must be ours and never moved
+            if (!(rook instanceof Rook) || rook.getPieceColor() != color // new
+                    || ((Rook) rook).getHasMoved()) { // new
+                return false; // new
+            } // new
+
+            // 2c. all squares between king and rook must be empty
+            for (int col = from.x + step; col != rookCol; col += step) { // new
+                if (cells[col][from.y] != null) { // new
+                    return false; // new
+                } // new
+            } // new
+
+            // 2d. the king cannot start from or pass through an attacked square
+            for (int col = from.x; col != to.x; col += step) { // new
+                cells[from.x][from.y] = null; // new
+                Piece saved = cells[col][from.y]; // new
+                cells[col][from.y] = piece; // new: king placed on the square to check
+                boolean attacked = false; // new
+                for (int c = 0; c < BOARD_SIZE; c++) { // new
+                    for (int r = 0; r < BOARD_SIZE; r++) { // new
+                        Piece other = cells[c][r]; // new
+                        if (other != null && other.getPieceColor() == enemy // new
+                                && isMoveLegal(new Move(new Point(c, r), // new
+                                        new Point(col, from.y)))) { // new
+                            attacked = true; // new
+                        } // new
+                    } // new
+                } // new
+                cells[col][from.y] = saved; // new: restore the board
+                cells[from.x][from.y] = piece; // new
+                if (attacked) { // new
+                    return false; // new
+                } // new
+            } // new
         } else {
             AbsMove absMove = move.toAbsMove();
 
@@ -225,6 +277,13 @@ public class Board {
         // ========= 4. my king doesn't have to be in check when i move =========
         // i simulate the moves
 
+        // en passant: the captured pawn is not on the target square, remove it too
+        // by jacopostocchi with assistance of Claude
+        Piece enPassantVictim = null; // new
+        if (piece instanceof Pawn && dx != 0 && target == null) { // new: en passant
+            enPassantVictim = cells[to.x][from.y]; // new
+            cells[to.x][from.y] = null; // new
+        } // new
         cells[to.x][to.y] = piece; //i simulate my move
         cells[from.x][from.y] = null; //empty the from
 
@@ -251,6 +310,9 @@ public class Board {
 
         cells[from.x][from.y] = piece; //eliminate the simulation
         cells[to.x][to.y] = target;
+        if (enPassantVictim != null) { // new: restore the captured pawn
+            cells[to.x][from.y] = enPassantVictim; // new
+        } // new
         return !leavesKingInCheck;
     }
 
@@ -259,6 +321,21 @@ public class Board {
         Point to = move.getTo();
         Piece movingPiece = cells[from.x][from.y];
         Piece capturedPiece = cells[to.x][to.y];
+        // by jacopostocchi with assistance of Claude
+        boolean isPawnMove = movingPiece instanceof Pawn; // new
+        // en passant: pawn moving diagonally to an empty square
+        // by jacopostocchi with assistance of Claude
+        if (isPawnMove && from.x != to.x && capturedPiece == null) { // new
+            capturedPiece = cells[to.x][from.y]; // new: the captured pawn
+            cells[to.x][from.y] = null; // new
+        } // new
+
+        // the en passant right lasts only for the opponent's next move
+        if (isPawnMove && move.getAbsY() == 2) { // new
+            enPassantPawn = to; // new
+        } else { // new
+            enPassantPawn = null; // new
+        } // new
 
         if(movingPiece instanceof Pawn){
             ((Pawn) movingPiece).markAsMoved();
@@ -298,19 +375,19 @@ public class Board {
         if(movingPiece instanceof Pawn && (to.y == 0 || to.y == BOARD_SIZE - 1)){
             cells[to.x][to.y] = new Queen(movingPiece.getPieceColor()); //evolution in queen, idk how to put a swich in this scenario
         }
-
-        if(capturedPiece == null){
-            fiftyMovesRuleCounter = 0;
-        } 
-        else {
-            fiftyMovesRuleCounter++;
+        // reset on capture or pawn move, otherwise count one more quiet half-move
+        // by jacopostocchi with assistance of Claude
+        if (capturedPiece != null || isPawnMove) { // new
+            fiftyMovesRuleCounter = 0; // new
+        } else {
+            fiftyMovesRuleCounter++; // new
         }
 
         return;
 
     }
 
-    private void processGameState(){ //missing THREEFOLD_REPETITION
+    private void processGameState(){
         PieceColor mover = PieceColor.BLACK;
         PieceColor next = PieceColor.WHITE;
         if (gameState == GameState.WHITE_TURN) {
@@ -418,6 +495,9 @@ public class Board {
             gameState = GameState.INSUFFICIENT_MATERIAL;
         } else if (fiftyMovesRuleCounter >= 100) {
             gameState = GameState.FIFTY_MOVES_RULE;
+        } else if (pastBoardSnapshots.containsValue(3)) { // new
+            // threefold repetition: by jacopostocchi with assistance of Claude
+            gameState = GameState.THREEFOLD_REPETITION; // new
         } else {
             if (next == PieceColor.WHITE) {
                 gameState = GameState.WHITE_TURN;
@@ -444,57 +524,18 @@ public class Board {
         return piece.getPieceColor();
     }
 
-    private boolean canPlayerCastle() { //in pawn evolution if rook put hasMoved=true
-        int row; //you cannot ceck wich rook is able to do it
-        boolean canCastle = true;
-
-        if(gameState == GameState.WHITE_TURN){
+    // checks only the castling right of the player to move (king never moved);
+    // the side-specific checks (rook, empty squares, attacked squares) are in isMoveLegal
+    // by jacopostocchi with assistance of Claude
+    private boolean canPlayerCastle() {
+        int row;
+        if (gameState == GameState.WHITE_TURN) {
             row = 0;
-        } 
-        else{
-            row = 7;
+        } else {
+            row = BOARD_SIZE - 1; // new
         }
 
-        Piece kingPiece = cells[4][row];
-        Piece rookPiece1 = cells[7][row];
-        Piece rookPiece2 = cells[0][row];
-
-        if(kingPiece instanceof King && ((King) kingPiece).getHasMoved() == false){
-            if(rookPiece1 instanceof Rook && ((Rook) rookPiece1).getHasMoved() == false){
-                for(int i=5; i<7; i++){
-                    if(cells[i][row] != null){
-                        canCastle = false;
-                    }
-
-                }
-            }
-            else{
-                canCastle = false;
-            }
-
-            if(canCastle == true){
-                return true;
-            }
-
-            canCastle = true;
-
-            if(rookPiece2 instanceof Rook && ((Rook) rookPiece2).getHasMoved() == false){
-                for(int i=1; i<4; i++){
-                    if(cells[i][row] != null){
-                        canCastle = false;
-                    }
-                }
-            }
-            else{
-                canCastle= false;
-            }
-
-        }
-        else{
-           canCastle = false;
-        }
-
-        return canCastle;
-
+        Piece king = cells[3][row]; // new: the king starts in column 3
+        return king instanceof King && ((King) king).getHasMoved() == false; // new
     }
 }

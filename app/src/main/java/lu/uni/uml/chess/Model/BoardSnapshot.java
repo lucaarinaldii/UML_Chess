@@ -5,17 +5,20 @@
 package lu.uni.uml.chess.Model;
 
 import java.util.Arrays;
-import java.util.Objects;
 import lu.uni.uml.chess.Model.Pieces.Piece;
 
 /**
- * @author
+ * @author jacopostocchi
  */
 public class BoardSnapshot {
     private final Piece[][] board;
 
+    // by jacopostocchi with assistance of Claude
     public BoardSnapshot(Piece[][] state) {
-        board = state;
+        board = new Piece[state.length][];
+        for (int col = 0; col < state.length; col++) {
+            board[col] = state[col].clone();
+        }
     }
 
     @Override
@@ -27,11 +30,11 @@ public class BoardSnapshot {
             return false;
         }
         BoardSnapshot other = (BoardSnapshot) o;
-        return Arrays.equals(board, other.board);
+        return Arrays.deepEquals(board, other.board);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(Arrays.hashCode(board));
+        return Arrays.deepHashCode(board);
     }
 }

@@ -22,6 +22,7 @@ import lu.uni.uml.chess.Model.Pieces.Rook;
 
 /**
  * @author lucaarinaldii
+ * @author jacopostocchi
  */
 
 
@@ -73,8 +74,20 @@ public class ChessWindow extends JFrame {
             }
         } 
         else { //second button
-            controller.makeMove(new Move(selected, square));
+            // by jacopostocchi with assistance of Claude (rejected move message)
+            String error = null; // new
+            try { // new
+                controller.makeMove(new Move(selected, square));
+            } catch (IllegalArgumentException e) { // new
+                error = e.getMessage(); // new
+            } // new
             selected = null;
+            refresh(); // new
+            if (error != null) { // new
+                // shown after refresh(), otherwise refresh() would overwrite it
+                statusLabel.setText("State: " + controller.getGameState() + " - " + error); // new
+            } // new
+            return; // new
         }
         refresh();
     }
