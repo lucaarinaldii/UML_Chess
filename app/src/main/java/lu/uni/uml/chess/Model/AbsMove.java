@@ -7,7 +7,6 @@ package lu.uni.uml.chess.Model;
 import java.util.Objects;
 
 /**
- * @author degot-matthieu
  */
 public class AbsMove {
     private final int dX;
