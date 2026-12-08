@@ -80,3 +80,9 @@ public class BoardSnapshot {
         return 31 * p.getClass().hashCode() + p.getPieceColor().hashCode();
     }
 }
+
+
+
+//piece hash= 31 * p.getClass().hashCode() + p.getPieceColor().hashCode()
+
+//all table= 31 * oldHash + newHash 
