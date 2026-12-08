@@ -15,7 +15,6 @@ import lu.uni.uml.chess.Model.Pieces.Queen;
 import lu.uni.uml.chess.Model.Pieces.Rook;
 
 /**
- * @author degot-matthieu
  * @author lucaarinaldii
  */
 public class Board {

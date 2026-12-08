@@ -10,7 +10,6 @@ import lu.uni.uml.chess.Model.AbsMove;
 import lu.uni.uml.chess.Model.PieceColor;
 
 /**
- * @author degot-matthieu
  */
 public class Rook extends Piece {
     // by degot-matthieu with assistance of Mistral Small 4

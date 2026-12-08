@@ -9,7 +9,7 @@ import lu.uni.uml.chess.Model.AbsMove;
 import lu.uni.uml.chess.Model.PieceColor;
 
 /**
- * @author degot-matthieu
+
  */
 public abstract class Piece {
     private final PieceColor color;
