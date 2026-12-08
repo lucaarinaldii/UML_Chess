@@ -15,7 +15,6 @@ import lu.uni.uml.chess.Model.Pieces.Queen;
 import lu.uni.uml.chess.Model.Pieces.Rook;
 
 /**
- * @author degot-matthieu
  * @author lucaarinaldii
  */
 public class Board {
@@ -73,16 +72,16 @@ public class Board {
         cells[7][0] = new Rook(PieceColor.WHITE);
 
         // black queen
-        cells[4][7] = new Queen(PieceColor.BLACK);
+        cells[3][7] = new Queen(PieceColor.BLACK);
 
         // white queen
-        cells[4][0] = new Queen(PieceColor.WHITE);
+        cells[3][0] = new Queen(PieceColor.WHITE);
 
         // black king
-        cells[3][7] = new King(PieceColor.BLACK);
+        cells[4][7] = new King(PieceColor.BLACK);
 
         // white king
-        cells[3][0] = new King(PieceColor.WHITE);
+        cells[4][0] = new King(PieceColor.WHITE);
     }
 
     public void playMove(Move move) { //snapshot missing
@@ -166,8 +165,7 @@ public class Board {
             } else if (dx == 0 && dy == 2 * direction) {
                 // allow two move only if is first move and the place is free
                 Point middle = new Point(from.x, from.y + direction);
-                if (((Pawn) piece).getHasMoved() || getPieceAt(middle) != null
-                        || target != null) {
+                if (((Pawn) piece).getHasMoved() || getPieceAt(middle) != null || target != null) {
                     return false;
                 }
             } else if (Math.abs(dx) == 1 && dy == direction) {
@@ -178,10 +176,12 @@ public class Board {
             } else {
                 return false;
             }
-        } else if (piece instanceof King && !capturesKing && move.getAbsX() == 2
-                && move.getAbsY() == 0) {
+        } else if (piece instanceof King && capturesKing==false && move.getAbsX() == 2 && move.getAbsY() == 0) {
             // the king moves of two only with arrocco
-            if (!canPlayerCastle()) {
+            if(canPlayerCastle(move)==true){
+                System.out.println("CASTLING requested, canPlayerCastle = true");
+            }
+            if (canPlayerCastle(move)==false) {
                 return false;
             }
         } else {
@@ -189,7 +189,7 @@ public class Board {
 
             if (!piece.isSliding()) {
                 // sliding pieces (jumping ones)
-                if (!piece.getAbsMoves().contains(absMove)) {
+                if (piece.getAbsMoves().contains(absMove)==false) {
                     return false;
                 }
             } else {
@@ -218,7 +218,7 @@ public class Board {
 
         // ========= 3. moves that capture the king =========
 
-        if (capturesKing) { //if a move can eat the king is check
+        if (capturesKing==true) { //if a move can eat the king is check (block an infinite loop)
             return true;
         }
 
@@ -406,15 +406,15 @@ public class Board {
 
 
         //next state
-        if (!hasLegalMove && isInCheck) { //if else otherwise they overwrite each other
+        if (hasLegalMove==false && isInCheck==true) { //if else otherwise they overwrite each other
             if (next == PieceColor.WHITE) {
                 gameState = GameState.BLACK_WIN;
             } else {
                 gameState = GameState.WHITE_WIN;
             }
-        } else if (!hasLegalMove) {
+        } else if (hasLegalMove==false) {
             gameState = GameState.STALEMATE;
-        } else if (isInsufficientMaterial) {
+        } else if (isInsufficientMaterial==true) {
             gameState = GameState.INSUFFICIENT_MATERIAL;
         } else if (fiftyMovesRuleCounter >= 100) {
             gameState = GameState.FIFTY_MOVES_RULE;
@@ -444,9 +444,10 @@ public class Board {
         return piece.getPieceColor();
     }
 
-    private boolean canPlayerCastle() { //in pawn evolution if rook put hasMoved=true
-        int row; //you cannot ceck wich rook is able to do it
+    private boolean canPlayerCastle(Move move) { //in pawn evolution if rook put hasMoved=true
         boolean canCastle = true;
+        int col = move.getTo().x;
+        int row;
 
         if(gameState == GameState.WHITE_TURN){
             row = 0;
@@ -456,42 +457,37 @@ public class Board {
         }
 
         Piece kingPiece = cells[4][row];
-        Piece rookPiece1 = cells[7][row];
         Piece rookPiece2 = cells[0][row];
+        Piece rookPiece1 = cells[7][row];
 
-        if(kingPiece instanceof King && ((King) kingPiece).getHasMoved() == false){
-            if(rookPiece1 instanceof Rook && ((Rook) rookPiece1).getHasMoved() == false){
-                for(int i=5; i<7; i++){
-                    if(cells[i][row] != null){
-                        canCastle = false;
+        if (kingPiece instanceof King && ((King) kingPiece).getHasMoved() == false) {
+            if (col == 6) {
+                if (rookPiece1 instanceof Rook && ((Rook) rookPiece1).getHasMoved() == false) {
+                    for (int i = 5; i < 7; i++) {
+                        if (cells[i][row] != null) {
+                            canCastle = false;
+                        }
                     }
-
+                } 
+                else {
+                    canCastle = false;
+                }
+            } 
+            else {
+                if (rookPiece2 instanceof Rook && ((Rook) rookPiece2).getHasMoved() == false) {
+                    for (int i = 1; i < 4; i++) {
+                        if (cells[i][row] != null) {
+                            canCastle = false;
+                        }
+                    }
+                } 
+                else {
+                    canCastle = false;
                 }
             }
-            else{
-                canCastle = false;
-            }
-
-            if(canCastle == true){
-                return true;
-            }
-
-            canCastle = true;
-
-            if(rookPiece2 instanceof Rook && ((Rook) rookPiece2).getHasMoved() == false){
-                for(int i=1; i<4; i++){
-                    if(cells[i][row] != null){
-                        canCastle = false;
-                    }
-                }
-            }
-            else{
-                canCastle= false;
-            }
-
-        }
-        else{
-           canCastle = false;
+        } 
+        else {
+            canCastle = false;
         }
 
         return canCastle;

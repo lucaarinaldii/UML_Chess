@@ -9,7 +9,7 @@ import java.util.Objects;
 import lu.uni.uml.chess.Model.Pieces.Piece;
 
 /**
- * @author
+ * @author jacopostocchi
  */
 public class BoardSnapshot {
     private final Piece[][] board;
