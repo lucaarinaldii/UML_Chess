@@ -7,7 +7,6 @@ package lu.uni.uml.chess.Model;
 import java.awt.Point;
 
 /**
- * @author degot-matthieu
  */
 public class Move {
     private Point from;

@@ -5,7 +5,6 @@
 package lu.uni.uml.chess.Model;
 
 /**
- * @author degot-matthieu
  */
 public enum PieceColor {
     WHITE,

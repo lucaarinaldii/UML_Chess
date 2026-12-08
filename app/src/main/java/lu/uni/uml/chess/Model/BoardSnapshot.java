@@ -11,8 +11,9 @@ import lu.uni.uml.chess.Model.Pieces.Piece;
  */
 public class BoardSnapshot {
     private final Piece[][] board; 
+    private final PieceColor sideToMove;
 
-    public BoardSnapshot(Piece[][] state) {
+    public BoardSnapshot(Piece[][] state, PieceColor sideToMove) {
         // create a NEW matrix, a picture of the table after every move
         board = new Piece[Board.BOARD_SIZE][Board.BOARD_SIZE];
         for (int col = 0; col < Board.BOARD_SIZE; col++) {
@@ -20,10 +21,11 @@ public class BoardSnapshot {
                 board[col][row] = state[col][row];
             }
         }
+        this.sideToMove = sideToMove; //I save whose turn it is
     }
 
-    // two snapshots are equal if every cell holds the same kind of piece
-    // (same type and same color) or is empty in both
+    // two snapshots are equal if they have the same side to move and every cell 
+    // holds the same kind of piece (same type and color) or is empty in both";
     @Override
     public boolean equals(Object o) {
         if (this == o) { // same object
@@ -33,6 +35,9 @@ public class BoardSnapshot {
             return false;
         }
         BoardSnapshot other = (BoardSnapshot) o;
+        if(this.sideToMove != other.sideToMove){
+            return false;
+        }
         for (int col = 0; col < Board.BOARD_SIZE; col++) {
             for (int row = 0; row < Board.BOARD_SIZE; row++) {
                 if (!samePiece(board[col][row], other.board[col][row])) {
@@ -55,8 +60,11 @@ public class BoardSnapshot {
                 hash = 31 * hash + hashPiece(board[col][row]);
             }
         }
+        hash = 31 * hash + sideToMove.hashCode();
         return hash;
     }
+
+
 
     // ========= private helpers =========
 
@@ -79,10 +87,6 @@ public class BoardSnapshot {
         }
         return 31 * p.getClass().hashCode() + p.getPieceColor().hashCode();
     }
+
+
 }
-
-
-
-//piece hash= 31 * p.getClass().hashCode() + p.getPieceColor().hashCode()
-
-//all table= 31 * oldHash + newHash 

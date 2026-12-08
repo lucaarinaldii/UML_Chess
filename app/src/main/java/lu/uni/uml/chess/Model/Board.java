@@ -15,6 +15,7 @@ import lu.uni.uml.chess.Model.Pieces.Queen;
 import lu.uni.uml.chess.Model.Pieces.Rook;
 
 /**
+ * @author degot-matthieu
  * @author lucaarinaldii
  */
 public class Board {
@@ -72,19 +73,23 @@ public class Board {
         cells[7][0] = new Rook(PieceColor.WHITE);
 
         // black queen
-        cells[3][7] = new Queen(PieceColor.BLACK);
+        cells[4][7] = new Queen(PieceColor.BLACK);
 
         // white queen
-        cells[3][0] = new Queen(PieceColor.WHITE);
+        cells[4][0] = new Queen(PieceColor.WHITE);
 
         // black king
-        cells[4][7] = new King(PieceColor.BLACK);
+        cells[3][7] = new King(PieceColor.BLACK);
 
         // white king
-        cells[4][0] = new King(PieceColor.WHITE);
+        cells[3][0] = new King(PieceColor.WHITE);
+
+        // the starting position counts as the first occurrence for the threefold repetition
+        BoardSnapshot startingSnapshot = new BoardSnapshot(cells, PieceColor.WHITE);
+        pastBoardSnapshots.put(startingSnapshot, 1);
     }
 
-    public void playMove(Move move) { //snapshot missing
+    public void playMove(Move move) {
         if (move == null || isMoveLegal(move) == false) { 
             return;
         }
@@ -165,7 +170,8 @@ public class Board {
             } else if (dx == 0 && dy == 2 * direction) {
                 // allow two move only if is first move and the place is free
                 Point middle = new Point(from.x, from.y + direction);
-                if (((Pawn) piece).getHasMoved() || getPieceAt(middle) != null || target != null) {
+                if (((Pawn) piece).getHasMoved() || getPieceAt(middle) != null
+                        || target != null) {
                     return false;
                 }
             } else if (Math.abs(dx) == 1 && dy == direction) {
@@ -176,11 +182,9 @@ public class Board {
             } else {
                 return false;
             }
-        } else if (piece instanceof King && capturesKing==false && move.getAbsX() == 2 && move.getAbsY() == 0) {
+        } else if (piece instanceof King && !capturesKing && move.getAbsX() == 2
+                && move.getAbsY() == 0) {
             // the king moves of two only with arrocco
-            if(canPlayerCastle(move)==true){
-                System.out.println("CASTLING requested, canPlayerCastle = true");
-            }
             if (canPlayerCastle(move)==false) {
                 return false;
             }
@@ -189,7 +193,7 @@ public class Board {
 
             if (!piece.isSliding()) {
                 // sliding pieces (jumping ones)
-                if (piece.getAbsMoves().contains(absMove)==false) {
+                if (!piece.getAbsMoves().contains(absMove)) {
                     return false;
                 }
             } else {
@@ -218,7 +222,7 @@ public class Board {
 
         // ========= 3. moves that capture the king =========
 
-        if (capturesKing==true) { //if a move can eat the king is check (block an infinite loop)
+        if (capturesKing) { //if a move can eat the king is check
             return true;
         }
 
@@ -299,7 +303,7 @@ public class Board {
             cells[to.x][to.y] = new Queen(movingPiece.getPieceColor()); //evolution in queen, idk how to put a swich in this scenario
         }
 
-        if(capturedPiece == null){
+        if(capturedPiece != null || movingPiece instanceof Pawn){
             fiftyMovesRuleCounter = 0;
         } 
         else {
@@ -310,13 +314,17 @@ public class Board {
 
     }
 
-    private void processGameState(){ //missing THREEFOLD_REPETITION
+    private void processGameState(){
         PieceColor mover = PieceColor.BLACK;
         PieceColor next = PieceColor.WHITE;
         if (gameState == GameState.WHITE_TURN) {
             mover = PieceColor.WHITE;
             next = PieceColor.BLACK;
         }
+
+        BoardSnapshot currentSnapshot = new BoardSnapshot(cells, next);
+
+        pastBoardSnapshots.put(currentSnapshot, pastBoardSnapshots.getOrDefault(currentSnapshot, 0) + 1);
 
         //king on check
         Point kingSquare = null; //next
@@ -406,18 +414,21 @@ public class Board {
 
 
         //next state
-        if (hasLegalMove==false && isInCheck==true) { //if else otherwise they overwrite each other
+        if (!hasLegalMove && isInCheck) { //if else otherwise they overwrite each other
             if (next == PieceColor.WHITE) {
                 gameState = GameState.BLACK_WIN;
             } else {
                 gameState = GameState.WHITE_WIN;
             }
-        } else if (hasLegalMove==false) {
+        } else if (!hasLegalMove) {
             gameState = GameState.STALEMATE;
-        } else if (isInsufficientMaterial==true) {
+        } else if (isInsufficientMaterial) {
             gameState = GameState.INSUFFICIENT_MATERIAL;
         } else if (fiftyMovesRuleCounter >= 100) {
             gameState = GameState.FIFTY_MOVES_RULE;
+        } else if (pastBoardSnapshots.getOrDefault(currentSnapshot, 0) >= 3) { // same position seen 3 times
+            gameState = GameState.THREEFOLD_REPETITION;
+        
         } else {
             if (next == PieceColor.WHITE) {
                 gameState = GameState.WHITE_TURN;
@@ -451,41 +462,40 @@ public class Board {
 
         if(gameState == GameState.WHITE_TURN){
             row = 0;
-        } 
-        else{
-            row = 7;
+        } else {
+            row = BOARD_SIZE - 1;
         }
 
-        Piece kingPiece = cells[4][row];
+        Piece kingPiece = cells[3][row];
         Piece rookPiece2 = cells[0][row];
         Piece rookPiece1 = cells[7][row];
 
         if (kingPiece instanceof King && ((King) kingPiece).getHasMoved() == false) {
-            if (col == 6) {
+            if (col == 5) {
                 if (rookPiece1 instanceof Rook && ((Rook) rookPiece1).getHasMoved() == false) {
-                    for (int i = 5; i < 7; i++) {
+                    for (int i = 4; i < 7; i++) {
                         if (cells[i][row] != null) {
                             canCastle = false;
                         }
                     }
-                } 
-                else {
-                    canCastle = false;
                 }
-            } 
-            else {
-                if (rookPiece2 instanceof Rook && ((Rook) rookPiece2).getHasMoved() == false) {
-                    for (int i = 1; i < 4; i++) {
-                        if (cells[i][row] != null) {
-                            canCastle = false;
-                        }
-                    }
-                } 
                 else {
                     canCastle = false;
                 }
             }
-        } 
+            else {
+                if (rookPiece2 instanceof Rook && ((Rook) rookPiece2).getHasMoved() == false) {
+                    for (int i = 1; i < 3; i++) {
+                        if (cells[i][row] != null) {
+                            canCastle = false;
+                        }
+                    }
+                }
+                else {
+                    canCastle = false;
+                }
+            }
+        }
         else {
             canCastle = false;
         }
